@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cadastro - JSIA-A13</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 450px; }
+        h2 { text-align: center; color: #333; margin-bottom: 25px; }
+        
+        .form-group { margin-bottom: 15px; position: relative; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        
+        /* Mensagens de Erro */
+        .error-message { color: #dc3545; font-size: 12px; margin-top: 4px; min-height: 15px; font-weight: 500; }
+        
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        button:hover { background-color: #0056b3; }
+
+        #successMessage { 
+            display: none; 
+            background-color: #d4edda; 
+            color: #155724; 
+            padding: 15px; 
+            border-radius: 6px; 
+            text-align: center; 
+            margin-top: 20px; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Cadastro de Usuário</h2>
+    <form id="cadastroForm">
+        <div class="form-group">
+            <label>Nome Completo:</label>
+            <input type="text" id="nome">
+            <div id="error-nome" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Nome de Usuário:</label>
+            <input type="text" id="usuario">
+            <div id="error-usuario" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+            <label>E-mail:</label>
+            <input type="email" id="email">
+            <div id="error-email" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Senha:</label>
+            <input type="password" id="senha">
+            <div id="error-senha" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Data de Nascimento:</label>
+            <input type="date" id="dataNascimento">
+            <div id="error-data" class="error-message"></div>
+        </div>
+
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <div id="successMessage">Cadastro realizado com sucesso!</div>
+</div>
+
+<script>
+    const form = document.getElementById('cadastroForm');
+    const msgSucesso = document.getElementById('successMessage');
+
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        // Limpar mensagens de erro e sucesso anteriores
+        document.querySelectorAll('.error-message').forEach(el => el.textContent = "");
+        msgSucesso.style.display = "none";
+
+        // d) Bloco try...catch para captura de erros
+        try {
+            validarFormulario();
+            
+            // e) Se chegar aqui, os dados são válidos
+            msgSucesso.style.display = "block";
+            form.reset();
+            console.log("Sucesso: Usuário cadastrado.");
+
+        } catch (erro) {
+            // d) Trata o erro capturado e exibe no campo correto
+            const infoErro = JSON.parse(erro.message);
+            const campoErro = document.getElementById(`error-${infoErro.campo}`);
+            if (campoErro) {
+                campoErro.textContent = infoErro.mensagem;
+            }
+            console.error(`Erro de Validação: ${infoErro.mensagem}`);
+        }
+    });
+
+    function validarFormulario() {
+        const dados = {
+            nome: document.getElementById('nome').value.trim(),
+            usuario: document.getElementById('usuario').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            senha: document.getElementById('senha').value.trim(),
+            dataNascimento: document.getElementById('dataNascimento').value
+        };
+
+        // c) Lançamento de Erros Personalizados (throw)
+        if (dados.nome.length < 3) {
+            throw new Error(JSON.stringify({campo: 'nome', mensagem: "O nome deve ter pelo menos 3 caracteres."}));
+        }
+
+        if (dados.usuario === "") {
+            throw new Error(JSON.stringify({campo: 'usuario', mensagem: "O nome de usuário é obrigatório."}));
+        }
+
+        if (!dados.email.includes('@')) {
+            throw new Error(JSON.stringify({campo: 'email', mensagem: "Insira um e-mail válido."}));
+        }
+
+        if (dados.senha.length < 6) {
+            throw new Error(JSON.stringify({campo: 'senha', mensagem: "A senha deve ter no mínimo 6 caracteres."}));
+        }
+
+        if (dados.dataNascimento === "") {
+            throw new Error(JSON.stringify({campo: 'data', mensagem: "A data de nascimento é obrigatória."}));
+        }
+
+        // b) Validação de Idade (Maior ou igual a 18 anos)
+        const hoje = new Date();
+        const nascimento = new Date(dados.dataNascimento);
+        let idade = hoje.getFullYear() - nascimento.getFullYear();
+        const m = hoje.getMonth() - nascimento.getMonth();
+        
+        if (m < 0 || (m === 0 && hoje.getDate() < nascimento.getDate())) {
+            idade--;
+        }
+
+        if (idade < 18) {
+            throw new Error(JSON.stringify({campo: 'data', mensagem: "Você deve ter pelo menos 18 anos para se cadastrar."}));
+        }
+    }
+</script>
+
+</body>
+</html>
